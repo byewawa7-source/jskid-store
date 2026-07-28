@@ -1,0 +1,18 @@
+name: PR — Mod Submission Check
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mods/**'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: |
+          dirs=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep '^mods/' | cut -d/ -f1,2 | sort -u | tr '\n' ' ')
+          for dir in $dirs; do
+            node scripts/validate-mod.js "$dir"
+          done

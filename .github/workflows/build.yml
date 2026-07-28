@@ -1,0 +1,26 @@
+name: Build Store Index
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mods/**'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/validate-mod.js
+      - run: node scripts/build-index.js
+      - run: |
+          git config user.name "jStore Bot"
+          git config user.email "bot@jskid.dev"
+          git add index.json
+          git diff --staged --quiet || git commit -m "chore: rebuild store index [skip ci]"
+          git push
